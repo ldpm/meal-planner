@@ -25,8 +25,8 @@ class IngredientComponents extends ProcessPluginBase implements ContainerFactory
    * @var string[][]
    */
   private const UNITS = [
-    'teaspoon' => ['teaspoon', 'teaspoons', 'tsp', 'tsps'],
-    'tablespoon' => ['tablespoon', 'tablespoons', 'tbsp', 'tbsps'],
+    'teaspoon' => ['teaspoon', 'teaspoons', 'tsp', 'tsps', 'ts', 't'],
+    'tablespoon' => ['tablespoon', 'tablespoons', 'tbsp', 'tbsps', 'tbs', 'tbl', 'tbls'],
     'cup' => ['cup', 'cups', 'c'],
     'fluid ounce' => ['fluid ounce', 'fluid ounces', 'fl oz'],
     'pint' => ['pint', 'pints', 'pt'],
@@ -54,6 +54,13 @@ class IngredientComponents extends ProcessPluginBase implements ContainerFactory
     'jar' => ['jar', 'jars'],
     'bottle' => ['bottle', 'bottles'],
     'bag' => ['bag', 'bags'],
+    'stick' => ['stick', 'sticks'],
+    'rib' => ['rib', 'ribs'],
+    'packet' => ['packet', 'packets'],
+    'box' => ['box', 'boxes'],
+    'sheet' => ['sheet', 'sheets'],
+    'inch' => ['inch', 'inches'],
+    'recipe' => ['recipe'],
   ];
 
   /**
@@ -117,7 +124,7 @@ class IngredientComponents extends ProcessPluginBase implements ContainerFactory
     $node_storage = $this->entityTypeManager->getStorage('node');
     foreach (preg_split('/\R/u', $value) as $delta => $line) {
       $line = trim($line);
-      if ($line === '') {
+      if ($line === '' || preg_match('/^(?:ingredients(?:\s+for\b.*)?\s*:?|.+\bingredients\s*[-:]?)$/iu', $line)) {
         continue;
       }
 
@@ -180,6 +187,15 @@ class IngredientComponents extends ProcessPluginBase implements ContainerFactory
       }
     }
 
+    if ($has_quantity && preg_match('/^(rounded|heaping|level|scant)\s+(.+)$/iu', $name, $matches)) {
+      $note = strtolower($matches[1]);
+      $name = $matches[2];
+    }
+    if ($has_quantity && preg_match('/^\(([^)]+)\)\s+(.+)$/u', $name, $matches)) {
+      $note = trim($note . '; ' . $matches[1], '; ');
+      $name = $matches[2];
+    }
+
     $aliases = [];
     if ($has_quantity) {
       foreach (self::UNITS as $canonical => $unit_aliases) {
@@ -201,11 +217,11 @@ class IngredientComponents extends ProcessPluginBase implements ContainerFactory
 
     if (preg_match('/^(.+?),\s*(.+)$/u', $name, $matches)) {
       $name = $matches[1];
-      $note = $matches[2];
+      $note = trim($note . '; ' . $matches[2], '; ');
     }
     elseif (preg_match('/^(.+?)\s+(to taste|as needed|for garnish)$/iu', $name, $matches)) {
       $name = $matches[1];
-      $note = $matches[2];
+      $note = trim($note . '; ' . $matches[2], '; ');
     }
 
     return [

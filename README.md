@@ -105,81 +105,72 @@ or importing private recipes.
 Use Drupal's Migrate API with the CSV source plugin and Migrate Plus migration
 configuration entities. The recipe and ingredient bundles are provided by this
 module; the CSV source and migration commands are provided by contrib modules.
-From the Drupal project root, install and enable them:
+
+The included `plantoeat-recipes-532371_11-29-2026.csv` has 438 recipe rows and
+33 columns. It has no unique ID column; `Title` alone is not unique (`Ciabatta`
+and `Mongolian Beef` each occur twice). The migration template uses the
+combination of `Title` and `Created At` as its source ID; both values are
+present and that pair is unique in this export. The CSV's exact, case-sensitive
+headers and mappings are in
+`migrations/migrate_plus.migration.meal_planner_recipes.yml`.
+
+Install the required contrib modules and enable them:
 
 ```sh
 ddev composer require drupal/migrate_plus drupal/migrate_tools drupal/migrate_source_csv
 ddev drush en meal_planner migrate_plus migrate_tools migrate_source_csv -y
 ```
 
-Create a copy of the export with a unique, stable `id` column if it does not
-already have one. Do not use the recipe title as the ID because titles can
-repeat or change. Place the CSV somewhere accessible to the Drupal PHP process
-and outside the public web root, then create
-`migrate_plus.migration.meal_planner_recipes.yml` in the site's configuration
-sync directory. The source column names in this example (`id`, `Name`, and
-`Ingredients`) are examples: replace them with the exact, case-sensitive
-headers in your export.
+Find the site's active config sync directory with
+`ddev drush status --fields=config-sync`, then copy
+`migrations/migrate_plus.migration.meal_planner_recipes.yml` there as
+`migrate_plus.migration.meal_planner_recipes.yml`. In the copied file, replace
+`path` with the absolute path to the CSV as seen by the Drupal PHP process. For
+this module's standard location, find that path with:
 
-```yaml
-id: meal_planner_recipes
-label: 'Import Meal Planner recipes'
-source:
-  plugin: csv
-  path: /absolute/path/inside-drupal/meal-planner.csv
-  header_row_count: 1
-  ids:
-    - id
-  delimiter: ','
-  enclosure: '"'
-  escape: '\'
-process:
-  type:
-    plugin: default_value
-    default_value: recipe
-  title: Name
-  status:
-    plugin: default_value
-    default_value: 1
-  field_recipe_ingredients: Ingredients
-  field_recipe_components:
-    - plugin: meal_planner_ingredient_components
-      source: Ingredients
-  field_recipe_description: Description
-  field_recipe_directions: Directions
-destination:
-  plugin: 'entity:node'
-  default_bundle: recipe
+```sh
+ddev exec realpath web/modules/acp-composer/meal-planner/plantoeat-recipes-532371_11-29-2026.csv
 ```
 
-Add the migration YAML to the sync directory, import the config, inspect the
-migration, then run it:
+Set `source_timezone` in both date mappings to the timezone used by the source
+export; the template uses UTC as an explicit default because the CSV does not
+include a timezone. Import the configuration, check the migration, and run a
+small test import:
 
 ```sh
 ddev drush config:import -y
 ddev drush migrate:status
 ddev drush migrate:import meal_planner_recipes --limit=5
+```
+
+The limited import is a real test, not a dry run. Verify the five recipes and
+their fields, then rollback the test and import all rows:
+
+```sh
 ddev drush migrate:rollback meal_planner_recipes
 ddev drush migrate:import meal_planner_recipes
 ```
 
-The limited import is a real test import, not a dry run. Verify the five recipes
-and their ingredients, then rollback that test before importing all rows. The
-process plugin creates ingredient nodes itself, so Migrate's rollback removes
-the recipe nodes but does not remove those ingredient nodes. The full import
-reuses or updates components with the same stable source IDs; inspect and remove
-any test-only ingredient nodes that are not referenced after the full import.
-Keep the CSV available at the configured path until the migration is complete.
+The ingredient process plugin creates ingredient nodes itself, so rollback
+does not delete them. The full import reuses test-created components with the
+same source IDs and line positions. Delete any unreferenced test components
+manually if needed.
 
 A flat row-to-node import is not sufficient for ingredients: each non-empty
-line in the multiline Ingredients value becomes a `recipe_ingredient` node, and
-the recipe references those nodes in source order. The plugin creates and reuses
-ingredient and unit taxonomy terms, and gives each component a stable UUID
-derived from the source row ID and line position. The same source column must
-be mapped to both `field_recipe_ingredients` (preserved source text) and
-`field_recipe_components` (structured references), as shown above. A normal
-import skips source rows already recorded in the migration map; to reprocess
-those rows after changing the CSV, run:
+ingredient line in the multiline `Ingredients` value becomes a
+`recipe_ingredient` node. Section labels such as "Ingredients for roses" are
+ignored. The recipe references the created nodes in source order. The plugin
+creates/reuses ingredient and unit taxonomy terms and gives each component a
+stable UUID derived from the source row ID and line position. `Ingredients` is
+mapped both to `field_recipe_ingredients` (preserved source text) and
+`field_recipe_components` (structured references), as shown in the template.
+The term mappings create/reuse Course, Cuisine, Main Ingredient, and Tag terms
+in their configured vocabularies. URLs are converted to link-field values,
+`Private` values such as `yes`/`no` to booleans, and dates to UTC datetime
+values. No nutrition columns are mapped.
+
+A normal import skips source rows already recorded in the migration map; to
+reprocess rows after changing the CSV, run:
 
 ```sh
 ddev drush migrate:import meal_planner_recipes --update
@@ -201,16 +192,6 @@ adjust the parser or correct the source data where needed; it cannot safely
 infer every free-form ingredient style. If a source row's ingredient lines are
 edited or removed after import, review the existing component nodes as well:
 components no longer referenced by the recipe are not automatically deleted.
-
-To map additional recipe fields, add process entries using each exact CSV
-header and the Drupal field name, for example `field_recipe_prep_time: Prep
-Time` and `field_recipe_servings: Servings`. Reference fields such as Course,
-Cuisine, Main Ingredient, and Tags need terms in their respective vocabularies;
-map them to term IDs or add a taxonomy-term migration before referencing them.
-Interpret Created and Updated dates in the source timezone and convert them to
-UTC before mapping. The CSV export itself is not included in this repository,
-so verify its headers, delimiter, enclosure, date format, and ingredient
-line-break format before importing.
 
 Map recipe values as follows:
 
