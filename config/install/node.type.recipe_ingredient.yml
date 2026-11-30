@@ -1,0 +1,13 @@
+langcode: en
+status: true
+dependencies:
+  enforced:
+    module:
+      - meal_planner
+name: 'Recipe ingredient'
+type: recipe_ingredient
+description: 'An ingredient, quantity, and unit used by a recipe.'
+help: ''
+new_revision: true
+preview_mode: 1
+display_submitted: false

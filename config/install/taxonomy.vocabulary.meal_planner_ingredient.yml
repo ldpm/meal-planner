@@ -1,0 +1,10 @@
+langcode: en
+status: true
+dependencies:
+  enforced:
+    module:
+      - meal_planner
+name: Ingredients
+vid: meal_planner_ingredient
+description: 'Reusable ingredients for recipe ingredient entries.'
+weight: 0

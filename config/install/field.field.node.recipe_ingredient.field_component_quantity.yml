@@ -1,0 +1,15 @@
+langcode: en
+status: true
+dependencies: {config: [field.storage.node.field_component_quantity, node.type.recipe_ingredient]}
+id: node.recipe_ingredient.field_component_quantity
+field_name: field_component_quantity
+entity_type: node
+bundle: recipe_ingredient
+label: Quantity
+description: 'Enter a decimal quantity, or leave empty when not specified.'
+required: false
+translatable: false
+default_value: []
+default_value_callback: ''
+settings: {min: 0, max: null, prefix: '', suffix: ''}
+field_type: decimal

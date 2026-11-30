@@ -1,0 +1,21 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - node.type.recipe_ingredient
+    - field.field.node.recipe_ingredient.field_component_ingredient
+    - field.field.node.recipe_ingredient.field_component_quantity
+    - field.field.node.recipe_ingredient.field_component_unit
+    - field.field.node.recipe_ingredient.field_component_note
+id: node.recipe_ingredient.default
+targetEntityType: node
+bundle: recipe_ingredient
+mode: default
+content:
+  title: {type: string_textfield, weight: 0, region: content, settings: {size: 60, placeholder: 'e.g. 2 cups flour'}, third_party_settings: {}}
+  field_component_ingredient: {type: entity_reference_autocomplete, weight: 1, region: content, settings: {match_operator: CONTAINS, size: 60, placeholder: ''}, third_party_settings: {}}
+  field_component_quantity: {type: number, weight: 2, region: content, settings: {placeholder: ''}, third_party_settings: {}}
+  field_component_unit: {type: entity_reference_autocomplete, weight: 3, region: content, settings: {match_operator: CONTAINS, size: 60, placeholder: ''}, third_party_settings: {}}
+  field_component_note: {type: string_textfield, weight: 4, region: content, settings: {size: 60, placeholder: ''}, third_party_settings: {}}
+  status: {type: boolean_checkbox, weight: 5, region: content, settings: {display_label: true}, third_party_settings: {}}
+hidden: {}

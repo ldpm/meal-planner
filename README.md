@@ -55,22 +55,46 @@ additional-fqdns:
 
 ### Configuration
 
-Enabling the module installs a Recipe content type and Course, Cuisine, Main
-Ingredient, and Recipe Tag vocabularies. Terms can be created as recipes are
-edited. Existing configuration with the same names must be resolved before
-installing the module; changing these files later does not update an already
-installed site.
+Enabling the module installs Recipe and Recipe ingredient content types, along
+with Course, Cuisine, Main Ingredient, Recipe Tag, Ingredients, and Ingredient
+units vocabularies. Terms can be created as content is edited. Existing
+configuration with the same names must be resolved before installing the
+module; changing these files later does not update an already installed site.
 Uninstalling the module removes its recipe configuration and field data; back up
 any recipes and terms before uninstalling.
 
-The fields correspond to the Plan to Eat CSV export. Title maps to the node
-title; ingredients, directions and description retain multiline text; times are
-in minutes; and nutrition values retain their original units as text. Source
-created/updated dates are separate from Drupal's own node timestamps. The CSV
-dates do not include a timezone, so an importer must choose the source timezone
-and convert them to Drupal's UTC datetime format. CSV tags must be split on
-commas into individual terms when importing. The module
-provides the content model, not an importer or prepopulated recipe data.
+The fields correspond to the Plan to Eat CSV export except for nutrition
+columns, which are not stored. Title maps to the node title; original
+ingredients, directions and description retain multiline text; times are in
+minutes. Source created/updated dates are separate from Drupal's own node
+timestamps. The CSV dates do not include a timezone, so an importer must choose
+the source timezone and convert them to Drupal's UTC datetime format. CSV tags
+must be split on commas into individual terms when importing.
+
+For each ingredient line, create and publish a Recipe ingredient entry with a
+descriptive title, an Ingredients term, a decimal quantity, an Ingredient units
+term, and an optional preparation note. Reference those entries in order in the
+recipe's Structured ingredients field. Use the same ingredient and unit terms
+across recipes; Main Ingredient is only a separate recipe classification. For
+example, use the same `flour` and `cup` terms for both 2 cups of flour and 1
+cup of flour. A future shopping list can sum quantities by ingredient and unit
+for every scheduled recipe occurrence, without combining incompatible units.
+Unit conversion, serving scaling, the calendar, and shopping-list generation
+are not provided by this module.
+
+Create separate entries for recipe-specific amounts: editing a shared entry
+changes every recipe that references it, including earlier recipe revisions.
+Entries are independent nodes and must be cleaned up separately if no longer
+used. Ensure editors can create and view Recipe ingredient nodes and terms.
+Published entries are independently accessible: do not put private information
+in their titles or notes without configuring access controls.
+Keep the original ingredients field as source text; it is not aggregated. An
+importer must parse it into structured entries, normalize ingredient and unit
+terms, and convert fractions to decimal quantities (up to four decimal places).
+Leave unknown quantities
+empty and describe amounts such as "to taste" in the note; they need separate
+handling and must not be silently treated as zero. The module does not import
+recipes or prepopulate terms.
 
 The exported Private value is recorded for reference only: it does not restrict
 access to a Drupal node. Configure appropriate access controls before entering

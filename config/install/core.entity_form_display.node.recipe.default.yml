@@ -9,6 +9,7 @@ dependencies:
     - field.field.node.recipe.field_recipe_tags
     - field.field.node.recipe.field_recipe_description
     - field.field.node.recipe.field_recipe_ingredients
+    - field.field.node.recipe.field_recipe_components
     - field.field.node.recipe.field_recipe_directions
     - field.field.node.recipe.field_recipe_source
     - field.field.node.recipe.field_recipe_url
@@ -22,16 +23,6 @@ dependencies:
     - field.field.node.recipe.field_recipe_public_url
     - field.field.node.recipe.field_recipe_photo_url
     - field.field.node.recipe.field_recipe_private
-    - field.field.node.recipe.field_recipe_nutrition_score
-    - field.field.node.recipe.field_recipe_calories
-    - field.field.node.recipe.field_recipe_fat
-    - field.field.node.recipe.field_recipe_saturated_fat
-    - field.field.node.recipe.field_recipe_cholesterol
-    - field.field.node.recipe.field_recipe_sodium
-    - field.field.node.recipe.field_recipe_sugar
-    - field.field.node.recipe.field_recipe_carbohydrate
-    - field.field.node.recipe.field_recipe_fiber
-    - field.field.node.recipe.field_recipe_protein
     - field.field.node.recipe.field_recipe_cost
     - field.field.node.recipe.field_recipe_created_at
     - field.field.node.recipe.field_recipe_updated_at
@@ -55,22 +46,13 @@ content:
   field_recipe_servings: {type: number, weight: 11, region: content, settings: {placeholder: ''}, third_party_settings: {}}
   field_recipe_yield: {type: string_textfield, weight: 12, region: content, settings: {size: 60, placeholder: ''}, third_party_settings: {}}
   field_recipe_ingredients: {type: string_textarea, weight: 13, region: content, settings: {rows: 10, placeholder: ''}, third_party_settings: {}}
+  field_recipe_components: {type: entity_reference_autocomplete, weight: 13, region: content, settings: {match_operator: CONTAINS, size: 60, placeholder: ''}, third_party_settings: {}}
   field_recipe_directions: {type: string_textarea, weight: 14, region: content, settings: {rows: 10, placeholder: ''}, third_party_settings: {}}
   field_recipe_tags: {type: entity_reference_autocomplete_tags, weight: 15, region: content, settings: {match_operator: CONTAINS, size: 60, placeholder: ''}, third_party_settings: {}}
   field_recipe_rating: {type: string_textfield, weight: 16, region: content, settings: {size: 60, placeholder: ''}, third_party_settings: {}}
   field_recipe_public_url: {type: link_default, weight: 17, region: content, settings: {placeholder_url: '', placeholder_title: ''}, third_party_settings: {}}
   field_recipe_photo_url: {type: link_default, weight: 18, region: content, settings: {placeholder_url: '', placeholder_title: ''}, third_party_settings: {}}
   field_recipe_private: {type: boolean_checkbox, weight: 19, region: content, settings: {display_label: true}, third_party_settings: {}}
-  field_recipe_nutrition_score: {type: string_textfield, weight: 20, region: content, settings: {size: 60, placeholder: ''}, third_party_settings: {}}
-  field_recipe_calories: {type: string_textfield, weight: 21, region: content, settings: {size: 60, placeholder: ''}, third_party_settings: {}}
-  field_recipe_fat: {type: string_textfield, weight: 22, region: content, settings: {size: 60, placeholder: ''}, third_party_settings: {}}
-  field_recipe_saturated_fat: {type: string_textfield, weight: 23, region: content, settings: {size: 60, placeholder: ''}, third_party_settings: {}}
-  field_recipe_cholesterol: {type: string_textfield, weight: 24, region: content, settings: {size: 60, placeholder: ''}, third_party_settings: {}}
-  field_recipe_sodium: {type: string_textfield, weight: 25, region: content, settings: {size: 60, placeholder: ''}, third_party_settings: {}}
-  field_recipe_sugar: {type: string_textfield, weight: 26, region: content, settings: {size: 60, placeholder: ''}, third_party_settings: {}}
-  field_recipe_carbohydrate: {type: string_textfield, weight: 27, region: content, settings: {size: 60, placeholder: ''}, third_party_settings: {}}
-  field_recipe_fiber: {type: string_textfield, weight: 28, region: content, settings: {size: 60, placeholder: ''}, third_party_settings: {}}
-  field_recipe_protein: {type: string_textfield, weight: 29, region: content, settings: {size: 60, placeholder: ''}, third_party_settings: {}}
   field_recipe_cost: {type: string_textfield, weight: 30, region: content, settings: {size: 60, placeholder: ''}, third_party_settings: {}}
   field_recipe_created_at: {type: datetime_default, weight: 31, region: content, settings: {}, third_party_settings: {}}
   field_recipe_updated_at: {type: datetime_default, weight: 32, region: content, settings: {}, third_party_settings: {}}
