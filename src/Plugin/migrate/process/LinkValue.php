@@ -7,7 +7,7 @@ use Drupal\migrate\ProcessPluginBase;
 use Drupal\migrate\Row;
 
 /**
- * Converts a CSV URL string to a Drupal link field item.
+ * Converts a source URL string to a Drupal link field item.
  *
  * @MigrateProcessPlugin(
  *   id = "meal_planner_link_value"
