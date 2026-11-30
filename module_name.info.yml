@@ -1,0 +1,5 @@
+name: Repo Template
+type: module
+description: Repo Template - Module Description
+package: ACP
+core_version_requirement: ^9 || ^10 || ^11

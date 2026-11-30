@@ -1,0 +1,17 @@
+name: Dispatch Satis Build Package Event
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Repository Dispatch
+        uses: peter-evans/repository-dispatch@v4
+        with:
+          token: ${{ secrets.SATIS_DISPATCH_TOKEN }}
+          repository: acpwebops/acpwebops.github.io
+          event-type: build-package
+          client-payload: '{"repository":"${{ github.repository }}"}'

@@ -1,0 +1,34 @@
+name: Draft Release
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  draft-release:
+    runs-on: ubuntu-latest
+    name: Read Version Number
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get Version Number
+        uses: reecetech/version-increment@2024.4.3
+        id: version
+        with:
+          scheme: semver
+          increment: minor
+
+
+      - name: echo-results
+        run: |
+          echo version: ${{ steps.version.outputs.current-version }}
+
+      - name: Create Draft Release
+        uses: ncipollo/release-action@v1
+        with:
+          draft: true
+          updateOnlyUnreleased: true
+          tag: ${{ steps.version.outputs.major-version }}.${{ steps.version.outputs.minor-version }}.${{ steps.version.outputs.patch-version }}
+          allowUpdates: true
+          generateReleaseNotes: true

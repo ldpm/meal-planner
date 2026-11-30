@@ -1,0 +1,12 @@
+{
+    "name": "acp/module-name",
+    "type": "drupal-module",
+    "description": "[description]",
+    "keywords": ["drupal","module"],
+    "homepage": "https://github.com/acpwebops/module-name",
+    "repositories": [
+
+    ],
+    "require": {
+    }
+}

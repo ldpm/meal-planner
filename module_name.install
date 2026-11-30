@@ -1,0 +1,41 @@
+<?php
+
+function module_name_requirements($phase) {
+  if ($phase !== 'runtime') {
+    return [];
+  }
+  // open composer.lock file
+  $lockfile = file_get_contents(DRUPAL_ROOT . "/../composer.lock");
+  $lock = json_decode($lockfile);
+  $items = [
+    '#prefix' => '<p><hr/></p><dl>',
+    '#suffix' => '</dl>',
+  ];
+  foreach ($lock->packages as $package) {
+    if (str_contains($package->name, "module-name")) {
+      $url = \Drupal\Core\Url::fromUri($package->homepage);
+      $items[$package->name] = [
+        'title' => [
+          '#type' => 'link',
+          '#title' => t($package->name),
+          '#url' => $url,
+          '#prefix' => '<dt><strong>',
+          '#suffix' => '</strong></dt>',
+        ],
+        'description' => [
+          '#markup' => 'Version: ' . $package->version,
+          '#prefix' => '<dd>',
+          '#suffix' => '</dd>',
+        ],
+      ];
+    }
+  }
+
+  $requirements['module-name'] = [
+    'title' => t("Module Name"),
+    'value' => t('Module Name installed.'),
+    'description' => \Drupal::service('renderer')->renderPlain($items),
+    'severity' => REQUIREMENT_INFO,
+  ];
+  return $requirements;
+}
