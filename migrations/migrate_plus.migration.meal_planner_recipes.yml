@@ -5,7 +5,7 @@ migration_tags:
 source:
   plugin: csv
   # Replace with the absolute path to the CSV file in the Drupal environment.
-  path: /absolute/path/to/plantoeat-recipes-532371_11-29-2026.csv
+  path: /var/www/html/web/modules/meal-planner/plantoeat-recipes-532371_11-29-2026.csv
   header_row_count: 1
   ids:
     - Title
