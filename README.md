@@ -100,6 +100,43 @@ The exported Private value is recorded for reference only: it does not restrict
 access to a Drupal node. Configure appropriate access controls before entering
 or importing private recipes.
 
+### Importing a CSV export
+
+Use Drupal's Migrate API with a CSV source plugin for a repeatable, reviewable
+one-time import. A flat row-to-node import is not sufficient for ingredients:
+each parsed ingredient must become a `recipe_ingredient` node, and the recipe
+must reference those nodes in their original order. Implement this transformation
+in a site-specific migration process plugin or importer, since the correct
+ingredient parsing and term normalization depend on the source data. The CSV
+export itself is not included in this repository, so migration source
+configuration must use the actual export's headers and delimiter.
+
+Map recipe values as follows:
+
+| CSV data | Drupal destination |
+| --- | --- |
+| Recipe name | Recipe node title |
+| Course, cuisine, and main ingredient | Recipe taxonomy references; reuse or create terms |
+| Tags | Recipe Tag terms, splitting the comma-separated value |
+| Description, directions, and original ingredient text | Description, Directions, and Original ingredients fields; retain multiline text |
+| Preparation, cooking, and total time | Corresponding time fields, in minutes |
+| Servings and yield | Servings and yield fields |
+| Source, recipe URL, public URL, photo URL, rating, and cost | Corresponding recipe fields when present |
+| Created and updated dates | Source date fields; interpret using the export's timezone and convert to UTC |
+| Private | Private reference field only; it does not enable access restrictions |
+| Each ingredient line | A Recipe ingredient node, referenced in order from Structured ingredients |
+
+Normalize ingredient and unit terms consistently across recipes. Convert
+parseable quantities, including fractions, to decimal values; preserve
+preparation details as notes. Leave unknown quantities empty rather than
+converting them to zero, and review ambiguous ingredient lines instead of
+silently importing an incorrect structured value. Keep the original ingredient
+text on the recipe for comparison and recovery.
+
+Do not map nutritional columns: the new content model has no corresponding
+fields. Test the migration on a copy of the site, inspect recipes with complex
+ingredients and dates, and only then run it against the destination site.
+
 ### How it works
 
 Provide some details of the expected behavior here.
