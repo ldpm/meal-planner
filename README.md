@@ -106,10 +106,31 @@ Use Drupal's Migrate API with a CSV source plugin for a repeatable, reviewable
 one-time import. A flat row-to-node import is not sufficient for ingredients:
 each parsed ingredient must become a `recipe_ingredient` node, and the recipe
 must reference those nodes in their original order. Implement this transformation
-in a site-specific migration process plugin or importer, since the correct
-ingredient parsing and term normalization depend on the source data. The CSV
-export itself is not included in this repository, so migration source
-configuration must use the actual export's headers and delimiter.
+with the `meal_planner_ingredient_components` process plugin, which takes the
+multiline Original ingredients value and creates ingredient nodes and their
+ingredient/unit terms. In the migration's `process` section, map the same CSV
+column to both `field_recipe_ingredients` and `field_recipe_components`, using
+the plugin for the latter:
+
+```yaml
+field_recipe_ingredients: ingredients
+field_recipe_components:
+  - plugin: meal_planner_ingredient_components
+    source: ingredients
+```
+
+Configure a stable, unique source ID for each recipe row in the CSV source
+plugin; the process plugin uses it to update the same ingredient nodes when a
+row is re-imported. The plugin treats each non-empty line as one ingredient and
+returns ordered references for `field_recipe_components`. It recognizes common
+quantities and a built-in set of common units; unrecognized quantities and
+units are left unstructured rather than guessed. It treats text after the
+first comma, or a trailing "to taste", "as needed", or "for garnish", as a
+preparation note. Review results on a copy of the site before importing. The
+CSV export itself is not included in this repository, so migration source
+configuration must use the actual export's headers and delimiter. Drupal's
+migration rollback does not automatically remove component nodes created by
+this process plugin, so clean those up separately if rolling back the import.
 
 Map recipe values as follows:
 

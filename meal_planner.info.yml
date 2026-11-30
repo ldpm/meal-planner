@@ -7,5 +7,6 @@ dependencies:
   - drupal:datetime
   - drupal:field
   - drupal:link
+  - drupal:migrate
   - drupal:node
   - drupal:taxonomy
