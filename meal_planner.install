@@ -1,6 +1,6 @@
 <?php
 
-function module_name_requirements($phase) {
+function meal_planner_requirements($phase) {
   if ($phase !== 'runtime') {
     return [];
   }
@@ -12,7 +12,7 @@ function module_name_requirements($phase) {
     '#suffix' => '</dl>',
   ];
   foreach ($lock->packages as $package) {
-    if (str_contains($package->name, "module-name")) {
+    if (str_contains($package->name, "meal-planner")) {
       $url = \Drupal\Core\Url::fromUri($package->homepage);
       $items[$package->name] = [
         'title' => [
@@ -31,9 +31,9 @@ function module_name_requirements($phase) {
     }
   }
 
-  $requirements['module-name'] = [
-    'title' => t("Module Name"),
-    'value' => t('Module Name installed.'),
+  $requirements['meal-planner'] = [
+    'title' => t("Meal Planner"),
+    'value' => t('Meal Planner installed.'),
     'description' => \Drupal::service('renderer')->renderPlain($items),
     'severity' => REQUIREMENT_INFO,
   ];
