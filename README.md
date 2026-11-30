@@ -175,10 +175,23 @@ A flat row-to-node import is not sufficient for ingredients: each non-empty
 line in the multiline Ingredients value becomes a `recipe_ingredient` node, and
 the recipe references those nodes in source order. The plugin creates and reuses
 ingredient and unit taxonomy terms, and gives each component a stable UUID
-derived from the source row ID and line position. Re-running the migration with
-the same IDs updates those components. The same source column must be mapped to
-both `field_recipe_ingredients` (preserved source text) and
-`field_recipe_components` (structured references), as shown above.
+derived from the source row ID and line position. The same source column must
+be mapped to both `field_recipe_ingredients` (preserved source text) and
+`field_recipe_components` (structured references), as shown above. A normal
+import skips source rows already recorded in the migration map; to reprocess
+those rows after changing the CSV, run:
+
+```sh
+ddev drush migrate:import meal_planner_recipes --update
+```
+
+That reruns this transformation, updating components at the same line
+positions. Components for lines removed from the CSV are not automatically
+deleted.
+
+The CSV parser expects standard quoted CSV records. Multiline ingredient text
+must remain inside a quoted CSV cell so embedded line breaks are kept as part
+of that recipe's Ingredients value.
 
 The parser recognizes common leading quantities and a built-in set of common
 units; unrecognized quantities and units are left unstructured rather than
