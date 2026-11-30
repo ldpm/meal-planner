@@ -1,5 +1,5 @@
-name: Repo Template
+name: Meal Planner
 type: module
-description: Repo Template - Module Description
+description: Meal Planner
 package: ACP
 core_version_requirement: ^9 || ^10 || ^11

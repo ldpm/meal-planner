@@ -1,9 +1,9 @@
 {
-    "name": "acp/module-name",
+    "name": "acp/meal-planner",
     "type": "drupal-module",
-    "description": "[description]",
+    "description": "Meal Planner",
     "keywords": ["drupal","module"],
-    "homepage": "https://github.com/acpwebops/module-name",
+    "homepage": "https://github.com/acpwebops/meal-planner",
     "repositories": [
 
     ],
