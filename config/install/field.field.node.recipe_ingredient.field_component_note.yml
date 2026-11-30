@@ -1,0 +1,15 @@
+langcode: en
+status: true
+dependencies: {config: [field.storage.node.field_component_note, node.type.recipe_ingredient]}
+id: node.recipe_ingredient.field_component_note
+field_name: field_component_note
+entity_type: node
+bundle: recipe_ingredient
+label: Note
+description: 'Preparation or an unquantified amount, such as diced or to taste.'
+required: false
+translatable: false
+default_value: []
+default_value_callback: ''
+settings: {}
+field_type: string

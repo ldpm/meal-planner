@@ -1,0 +1,10 @@
+langcode: en
+status: true
+dependencies:
+  enforced:
+    module:
+      - meal_planner
+name: 'Main Ingredient'
+vid: recipe_ingredient
+description: 'Main ingredients used to classify recipes.'
+weight: 0

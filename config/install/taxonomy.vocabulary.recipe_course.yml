@@ -1,0 +1,10 @@
+langcode: en
+status: true
+dependencies:
+  enforced:
+    module:
+      - meal_planner
+name: Course
+vid: recipe_course
+description: 'Recipe courses.'
+weight: 0

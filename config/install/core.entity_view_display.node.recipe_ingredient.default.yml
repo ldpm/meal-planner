@@ -1,0 +1,20 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - node.type.recipe_ingredient
+    - field.field.node.recipe_ingredient.field_component_ingredient
+    - field.field.node.recipe_ingredient.field_component_quantity
+    - field.field.node.recipe_ingredient.field_component_unit
+    - field.field.node.recipe_ingredient.field_component_note
+id: node.recipe_ingredient.default
+targetEntityType: node
+bundle: recipe_ingredient
+mode: default
+content:
+  field_component_quantity: {type: number_decimal, label: inline, weight: 0, region: content, settings: {thousand_separator: '', decimal_separator: '.', scale: 4, prefix_suffix: false}, third_party_settings: {}}
+  field_component_unit: {type: entity_reference_label, label: inline, weight: 1, region: content, settings: {link: false}, third_party_settings: {}}
+  field_component_ingredient: {type: entity_reference_label, label: inline, weight: 2, region: content, settings: {link: false}, third_party_settings: {}}
+  field_component_note: {type: string, label: inline, weight: 3, region: content, settings: {link_to_entity: false}, third_party_settings: {}}
+hidden:
+  links: true

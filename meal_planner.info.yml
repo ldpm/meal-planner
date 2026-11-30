@@ -3,3 +3,9 @@ type: module
 description: Meal Planner
 package: ACP
 core_version_requirement: ^9 || ^10 || ^11
+dependencies:
+  - drupal:datetime
+  - drupal:field
+  - drupal:link
+  - drupal:node
+  - drupal:taxonomy

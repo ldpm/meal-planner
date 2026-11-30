@@ -1,0 +1,10 @@
+langcode: en
+status: true
+dependencies:
+  enforced:
+    module:
+      - meal_planner
+name: 'Ingredient units'
+vid: meal_planner_unit
+description: 'Reusable units of measure for recipe ingredient entries.'
+weight: 0
