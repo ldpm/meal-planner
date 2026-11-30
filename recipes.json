@@ -8104,7 +8104,7 @@
       {
         "amount": "1",
         "unit": "tablespoon",
-        "name": "(10g)kosher salt",
+        "name": "kosher salt",
         "description": ""
       }
     ],
@@ -24538,8 +24538,8 @@
       {
         "amount": "1",
         "unit": "cup",
-        "name": "(5 ounces)",
-        "description": "all-purpose flour"
+        "name": "all-purpose flour",
+        "description": ""
       },
       {
         "amount": "2",
