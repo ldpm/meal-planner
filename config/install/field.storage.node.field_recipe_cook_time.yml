@@ -1,0 +1,1 @@
+{langcode: en, status: true, dependencies: {module: [node], enforced: {module: [meal_planner]}}, id: node.field_recipe_cook_time, field_name: field_recipe_cook_time, entity_type: node, type: float, settings: {}, module: core, locked: false, cardinality: 1, translatable: false, indexes: {}, persist_with_no_fields: false, custom_storage: false}

@@ -1,0 +1,10 @@
+langcode: en
+status: true
+dependencies:
+  enforced:
+    module:
+      - meal_planner
+name: Cuisine
+vid: recipe_cuisine
+description: 'Recipe cuisines.'
+weight: 0

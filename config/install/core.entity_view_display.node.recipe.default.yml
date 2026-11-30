@@ -1,0 +1,77 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - node.type.recipe
+    - field.field.node.recipe.field_recipe_course
+    - field.field.node.recipe.field_recipe_cuisine
+    - field.field.node.recipe.field_recipe_main_ingredient
+    - field.field.node.recipe.field_recipe_tags
+    - field.field.node.recipe.field_recipe_description
+    - field.field.node.recipe.field_recipe_ingredients
+    - field.field.node.recipe.field_recipe_directions
+    - field.field.node.recipe.field_recipe_source
+    - field.field.node.recipe.field_recipe_url
+    - field.field.node.recipe.field_recipe_url_host
+    - field.field.node.recipe.field_recipe_prep_time
+    - field.field.node.recipe.field_recipe_cook_time
+    - field.field.node.recipe.field_recipe_total_time
+    - field.field.node.recipe.field_recipe_servings
+    - field.field.node.recipe.field_recipe_yield
+    - field.field.node.recipe.field_recipe_rating
+    - field.field.node.recipe.field_recipe_public_url
+    - field.field.node.recipe.field_recipe_photo_url
+    - field.field.node.recipe.field_recipe_private
+    - field.field.node.recipe.field_recipe_nutrition_score
+    - field.field.node.recipe.field_recipe_calories
+    - field.field.node.recipe.field_recipe_fat
+    - field.field.node.recipe.field_recipe_saturated_fat
+    - field.field.node.recipe.field_recipe_cholesterol
+    - field.field.node.recipe.field_recipe_sodium
+    - field.field.node.recipe.field_recipe_sugar
+    - field.field.node.recipe.field_recipe_carbohydrate
+    - field.field.node.recipe.field_recipe_fiber
+    - field.field.node.recipe.field_recipe_protein
+    - field.field.node.recipe.field_recipe_cost
+    - field.field.node.recipe.field_recipe_created_at
+    - field.field.node.recipe.field_recipe_updated_at
+  module: [datetime, link]
+id: node.recipe.default
+targetEntityType: node
+bundle: recipe
+mode: default
+content:
+  field_recipe_course: {type: entity_reference_label, label: above, weight: 1, region: content, settings: {link: true}, third_party_settings: {}}
+  field_recipe_cuisine: {type: entity_reference_label, label: above, weight: 2, region: content, settings: {link: true}, third_party_settings: {}}
+  field_recipe_main_ingredient: {type: entity_reference_label, label: above, weight: 3, region: content, settings: {link: true}, third_party_settings: {}}
+  field_recipe_description: {type: basic_string, label: above, weight: 4, region: content, settings: {}, third_party_settings: {}}
+  field_recipe_source: {type: string, label: above, weight: 5, region: content, settings: {link_to_entity: false}, third_party_settings: {}}
+  field_recipe_url: {type: link, label: above, weight: 6, region: content, settings: {trim_length: 80, url_only: false, url_plain: false, rel: '', target: ''}, third_party_settings: {}}
+  field_recipe_url_host: {type: string, label: above, weight: 7, region: content, settings: {link_to_entity: false}, third_party_settings: {}}
+  field_recipe_prep_time: {type: number_decimal, label: above, weight: 8, region: content, settings: {thousand_separator: '', decimal_separator: '.', scale: 2, prefix_suffix: true}, third_party_settings: {}}
+  field_recipe_cook_time: {type: number_decimal, label: above, weight: 9, region: content, settings: {thousand_separator: '', decimal_separator: '.', scale: 2, prefix_suffix: true}, third_party_settings: {}}
+  field_recipe_total_time: {type: number_decimal, label: above, weight: 10, region: content, settings: {thousand_separator: '', decimal_separator: '.', scale: 2, prefix_suffix: true}, third_party_settings: {}}
+  field_recipe_servings: {type: number_integer, label: above, weight: 11, region: content, settings: {thousand_separator: '', prefix_suffix: true}, third_party_settings: {}}
+  field_recipe_yield: {type: string, label: above, weight: 12, region: content, settings: {link_to_entity: false}, third_party_settings: {}}
+  field_recipe_ingredients: {type: basic_string, label: above, weight: 13, region: content, settings: {}, third_party_settings: {}}
+  field_recipe_directions: {type: basic_string, label: above, weight: 14, region: content, settings: {}, third_party_settings: {}}
+  field_recipe_tags: {type: entity_reference_label, label: above, weight: 15, region: content, settings: {link: true}, third_party_settings: {}}
+  field_recipe_rating: {type: string, label: above, weight: 16, region: content, settings: {link_to_entity: false}, third_party_settings: {}}
+  field_recipe_public_url: {type: link, label: above, weight: 17, region: content, settings: {trim_length: 80, url_only: false, url_plain: false, rel: '', target: ''}, third_party_settings: {}}
+  field_recipe_photo_url: {type: link, label: above, weight: 18, region: content, settings: {trim_length: 80, url_only: false, url_plain: false, rel: '', target: ''}, third_party_settings: {}}
+  field_recipe_nutrition_score: {type: string, label: above, weight: 20, region: content, settings: {link_to_entity: false}, third_party_settings: {}}
+  field_recipe_calories: {type: string, label: above, weight: 21, region: content, settings: {link_to_entity: false}, third_party_settings: {}}
+  field_recipe_fat: {type: string, label: above, weight: 22, region: content, settings: {link_to_entity: false}, third_party_settings: {}}
+  field_recipe_saturated_fat: {type: string, label: above, weight: 23, region: content, settings: {link_to_entity: false}, third_party_settings: {}}
+  field_recipe_cholesterol: {type: string, label: above, weight: 24, region: content, settings: {link_to_entity: false}, third_party_settings: {}}
+  field_recipe_sodium: {type: string, label: above, weight: 25, region: content, settings: {link_to_entity: false}, third_party_settings: {}}
+  field_recipe_sugar: {type: string, label: above, weight: 26, region: content, settings: {link_to_entity: false}, third_party_settings: {}}
+  field_recipe_carbohydrate: {type: string, label: above, weight: 27, region: content, settings: {link_to_entity: false}, third_party_settings: {}}
+  field_recipe_fiber: {type: string, label: above, weight: 28, region: content, settings: {link_to_entity: false}, third_party_settings: {}}
+  field_recipe_protein: {type: string, label: above, weight: 29, region: content, settings: {link_to_entity: false}, third_party_settings: {}}
+  field_recipe_cost: {type: string, label: above, weight: 30, region: content, settings: {link_to_entity: false}, third_party_settings: {}}
+  field_recipe_created_at: {type: datetime_default, label: above, weight: 31, region: content, settings: {format_type: medium, timezone_override: ''}, third_party_settings: {}}
+  field_recipe_updated_at: {type: datetime_default, label: above, weight: 32, region: content, settings: {format_type: medium, timezone_override: ''}, third_party_settings: {}}
+hidden:
+  field_recipe_private: true
+  links: true

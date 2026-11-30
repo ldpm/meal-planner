@@ -1,0 +1,15 @@
+langcode: en
+status: true
+dependencies: {config: [field.storage.node.field_recipe_cuisine, node.type.recipe, taxonomy.vocabulary.recipe_cuisine]}
+id: node.recipe.field_recipe_cuisine
+field_name: field_recipe_cuisine
+entity_type: node
+bundle: recipe
+label: Cuisine
+description: ''
+required: false
+translatable: false
+default_value: []
+default_value_callback: ''
+settings: {handler: 'default:taxonomy_term', handler_settings: {target_bundles: {recipe_cuisine: recipe_cuisine}, auto_create: true}}
+field_type: entity_reference

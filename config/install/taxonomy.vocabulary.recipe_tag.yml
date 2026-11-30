@@ -1,0 +1,10 @@
+langcode: en
+status: true
+dependencies:
+  enforced:
+    module:
+      - meal_planner
+name: 'Recipe Tag'
+vid: recipe_tag
+description: 'Tags used to classify recipes.'
+weight: 0

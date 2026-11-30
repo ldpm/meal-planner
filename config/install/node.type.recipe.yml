@@ -1,0 +1,13 @@
+langcode: en
+status: true
+dependencies:
+  enforced:
+    module:
+      - meal_planner
+name: Recipe
+type: recipe
+description: 'A recipe with ingredients, directions, and source details.'
+help: ''
+new_revision: true
+preview_mode: 1
+display_submitted: false

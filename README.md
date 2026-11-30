@@ -55,7 +55,26 @@ additional-fqdns:
 
 ### Configuration
 
-Include instructions how to configure the module per-site here.
+Enabling the module installs a Recipe content type and Course, Cuisine, Main
+Ingredient, and Recipe Tag vocabularies. Terms can be created as recipes are
+edited. Existing configuration with the same names must be resolved before
+installing the module; changing these files later does not update an already
+installed site.
+Uninstalling the module removes its recipe configuration and field data; back up
+any recipes and terms before uninstalling.
+
+The fields correspond to the Plan to Eat CSV export. Title maps to the node
+title; ingredients, directions and description retain multiline text; times are
+in minutes; and nutrition values retain their original units as text. Source
+created/updated dates are separate from Drupal's own node timestamps. The CSV
+dates do not include a timezone, so an importer must choose the source timezone
+and convert them to Drupal's UTC datetime format. CSV tags must be split on
+commas into individual terms when importing. The module
+provides the content model, not an importer or prepopulated recipe data.
+
+The exported Private value is recorded for reference only: it does not restrict
+access to a Drupal node. Configure appropriate access controls before entering
+or importing private recipes.
 
 ### How it works
 
