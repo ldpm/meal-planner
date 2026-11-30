@@ -100,6 +100,125 @@ The exported Private value is recorded for reference only: it does not restrict
 access to a Drupal node. Configure appropriate access controls before entering
 or importing private recipes.
 
+### Importing a CSV export
+
+Use Drupal's Migrate API with the CSV source plugin and Migrate Plus migration
+configuration entities. The recipe and ingredient bundles are provided by this
+module; the CSV source and migration commands are provided by contrib modules.
+
+The included `plantoeat-recipes-532371_11-29-2026.csv` has 438 recipe rows and
+33 columns. It has no unique ID column; `Title` alone is not unique (`Ciabatta`
+and `Mongolian Beef` each occur twice). The migration template uses the
+combination of `Title` and `Created At` as its source ID; both values are
+present and that pair is unique in this export. The CSV's exact, case-sensitive
+headers and mappings are in
+`migrations/migrate_plus.migration.meal_planner_recipes.yml`.
+
+Install the required contrib modules and enable them:
+
+```sh
+ddev composer require drupal/migrate_plus drupal/migrate_tools drupal/migrate_source_csv
+ddev drush en meal_planner migrate_plus migrate_tools migrate_source_csv -y
+```
+
+Find the site's active config sync directory with
+`ddev drush status --fields=config-sync`, then copy
+`migrations/migrate_plus.migration.meal_planner_recipes.yml` there as
+`migrate_plus.migration.meal_planner_recipes.yml`. In the copied file, replace
+`path` with the absolute path to the CSV as seen by the Drupal PHP process. For
+this module's standard location, find that path with:
+
+```sh
+ddev exec realpath web/modules/acp-composer/meal-planner/plantoeat-recipes-532371_11-29-2026.csv
+```
+
+Set `source_timezone` in both date mappings to the timezone used by the source
+export; the template uses UTC as an explicit default because the CSV does not
+include a timezone. Import the configuration, check the migration, and run a
+small test import:
+
+```sh
+ddev drush config:import -y
+ddev drush migrate:status
+ddev drush migrate:import meal_planner_recipes --limit=5
+```
+
+The limited import is a real test, not a dry run. Verify the five recipes and
+their fields, then rollback the test and import all rows:
+
+```sh
+ddev drush migrate:rollback meal_planner_recipes
+ddev drush migrate:import meal_planner_recipes
+```
+
+The ingredient process plugin creates ingredient nodes itself, so rollback
+does not delete them. The full import reuses test-created components with the
+same source IDs and line positions. Delete any unreferenced test components
+manually if needed.
+
+A flat row-to-node import is not sufficient for ingredients: each non-empty
+ingredient line in the multiline `Ingredients` value becomes a
+`recipe_ingredient` node. Section labels such as "Ingredients for roses" are
+ignored. The recipe references the created nodes in source order. The plugin
+creates/reuses ingredient and unit taxonomy terms and gives each component a
+stable UUID derived from the source row ID and line position. `Ingredients` is
+mapped both to `field_recipe_ingredients` (preserved source text) and
+`field_recipe_components` (structured references), as shown in the template.
+The term mappings create/reuse Course, Cuisine, Main Ingredient, and Tag terms
+in their configured vocabularies. URLs are converted to link-field values,
+`Private` values such as `yes`/`no` to booleans, and dates to UTC datetime
+values. No nutrition columns are mapped.
+
+A normal import skips source rows already recorded in the migration map; to
+reprocess rows after changing the CSV, run:
+
+```sh
+ddev drush migrate:import meal_planner_recipes --update
+```
+
+That reruns this transformation, updating components at the same line
+positions. Components for lines removed from the CSV are not automatically
+deleted.
+
+The CSV parser expects standard quoted CSV records. Multiline ingredient text
+must remain inside a quoted CSV cell so embedded line breaks are kept as part
+of that recipe's Ingredients value.
+
+The parser recognizes common leading quantities and a built-in set of common
+units; unrecognized quantities and units are left unstructured rather than
+guessed. It treats text after the first comma, or a trailing "to taste", "as
+needed", or "for garnish", as a preparation note. Review ingredient lines and
+adjust the parser or correct the source data where needed; it cannot safely
+infer every free-form ingredient style. If a source row's ingredient lines are
+edited or removed after import, review the existing component nodes as well:
+components no longer referenced by the recipe are not automatically deleted.
+
+Map recipe values as follows:
+
+| CSV data | Drupal destination |
+| --- | --- |
+| Recipe name | Recipe node title |
+| Course, cuisine, and main ingredient | Recipe taxonomy references; reuse or create terms |
+| Tags | Recipe Tag terms, splitting the comma-separated value |
+| Description, directions, and original ingredient text | Description, Directions, and Original ingredients fields; retain multiline text |
+| Preparation, cooking, and total time | Corresponding time fields, in minutes |
+| Servings and yield | Servings and yield fields |
+| Source, recipe URL, public URL, photo URL, rating, and cost | Corresponding recipe fields when present |
+| Created and updated dates | Source date fields; interpret using the export's timezone and convert to UTC |
+| Private | Private reference field only; it does not enable access restrictions |
+| Each ingredient line | A Recipe ingredient node, referenced in order from Structured ingredients |
+
+Normalize ingredient and unit terms consistently across recipes. Convert
+parseable quantities, including fractions, to decimal values; preserve
+preparation details as notes. Leave unknown quantities empty rather than
+converting them to zero, and review ambiguous ingredient lines instead of
+silently importing an incorrect structured value. Keep the original ingredient
+text on the recipe for comparison and recovery.
+
+Do not map nutritional columns: the new content model has no corresponding
+fields. Test the migration on a copy of the site, inspect recipes with complex
+ingredients and dates, and only then run it against the destination site.
+
 ### How it works
 
 Provide some details of the expected behavior here.
