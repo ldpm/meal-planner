@@ -100,15 +100,21 @@ or importing private recipes.
 
 ### Importing the JSON export
 
-Use Drupal's Migrate API with the Migrate Plus URL source and migration
-configuration entities. The recipe and ingredient bundles are provided by this
-module; Migrate Plus provides the JSON parser and file fetcher.
+This version requires a clean reinstall of older module versions, not an
+in-place field update. Back up content before uninstalling, since uninstalling
+deletes module-owned configuration and field data. Roll back/delete any recipes
+created by the title-only `meal_planner_json_test` migration before the full
+import to avoid duplicates, then remove that test migration definition.
+
+Use Drupal's Migrate API with the Migrate Plus URL source. The recipe and
+ingredient bundles are provided by this module; Migrate Plus provides the JSON
+parser and file fetcher, and Migrate Tools provides the commands.
 
 The included `recipes.json` contains 438 recipes. `Title` alone is not unique
 (`Ciabatta` and `Mongolian Beef` each occur twice), so the migration uses the
 combination of `Title` and `Created At` as its source ID. The JSON selectors
 and field mappings are in
-`migrations/migrate_plus.migration.meal_planner_recipes.yml`.
+`migrations/meal_planner_recipes.yml`.
 
 Install the required contrib modules and enable them:
 
@@ -117,12 +123,21 @@ ddev composer require drupal/migrate_plus drupal/migrate_tools
 ddev drush en meal_planner migrate_plus migrate_tools -y
 ```
 
-Find the site's active config sync directory with
-`ddev drush status --fields=config-sync`, then copy
-`migrations/migrate_plus.migration.meal_planner_recipes.yml` there as
-`migrate_plus.migration.meal_planner_recipes.yml`. In the copied file, replace
-the `urls` value with the absolute path to `recipes.json` as seen by the Drupal
-PHP process. For this module's standard location, find that path with:
+The migration is discovered automatically from the module's `migrations`
+directory: **do not run `config:import` or copy it to the site's config sync
+directory**. If an earlier setup created a
+`migrate_plus.migration.meal_planner_recipes` configuration entity, back up any
+custom mappings, delete that entity with the command below, and remove its
+copied sync file so it cannot override the plugin definition later:
+
+```sh
+ddev drush config:delete migrate_plus.migration.meal_planner_recipes
+```
+
+In `migrations/meal_planner_recipes.yml`, set `source.urls` to the JSON file's
+path as seen by Drupal. The default `modules/meal-planner/recipes.json` is
+relative to the Drupal web root. For a Composer installation at the location
+used above, find the absolute container path from the DDEV project root with:
 
 ```sh
 ddev exec realpath web/modules/acp-composer/meal-planner/recipes.json
@@ -130,12 +145,13 @@ ddev exec realpath web/modules/acp-composer/meal-planner/recipes.json
 
 Set `source_timezone` in both date mappings to the timezone used by the source
 export; the template uses UTC as an explicit default because the JSON does not
-include a timezone. Import the configuration, check the migration, and run a
-small test import:
+include a timezone. Keep `item_selector: 0` as an integer to select the recipe
+objects in the root JSON array. Rebuild caches after editing the definition,
+check that the migration reports 438 source items, and run a small test import:
 
 ```sh
-ddev drush config:import -y
-ddev drush migrate:status
+ddev drush cr
+ddev drush migrate:status meal_planner_recipes
 ddev drush migrate:import meal_planner_recipes --limit=5
 ```
 
@@ -205,7 +221,16 @@ https://github.com/acpwebops/meal-planner/issues
 
 ### Troubleshooting
 
-Known issues or bugs, common problems that can be corrected through the admin gui, etc
+If `config:import` reports missing `system.site` or `core.extension`, or a site
+UUID mismatch, the source is not a complete site export. Do not copy those
+files or change the site's UUID to make the import pass. This migration is
+discovered from the module and does not require configuration synchronization.
+Before any future full config import, ensure the sync directory contains the
+intended complete export for that site.
+
+If the migration reports zero source items, check `source.urls` inside the
+DDEV container, keep the numeric `item_selector: 0`, and rebuild caches.
+The correct migration ID is `meal_planner_recipes`, not the title-only test.
 
 ### Maintaining the module
 

@@ -14,7 +14,8 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  * Creates recipe ingredient nodes from structured ingredient values.
  *
  * @MigrateProcessPlugin(
- *   id = "meal_planner_ingredient_components"
+ *   id = "meal_planner_ingredient_components",
+ *   handle_multiples = TRUE
  * )
  */
 class IngredientComponents extends ProcessPluginBase implements ContainerFactoryPluginInterface {

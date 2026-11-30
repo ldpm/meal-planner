@@ -11,7 +11,8 @@ use Drupal\migrate\Row;
  * Converts structured recipe ingredients to readable source text.
  *
  * @MigrateProcessPlugin(
- *   id = "meal_planner_ingredient_text"
+ *   id = "meal_planner_ingredient_text",
+ *   handle_multiples = TRUE
  * )
  */
 class IngredientText extends ProcessPluginBase {

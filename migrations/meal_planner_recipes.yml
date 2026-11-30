@@ -6,10 +6,10 @@ source:
   plugin: url
   data_fetcher_plugin: file
   data_parser_plugin: json
-  # Replace with the absolute path to recipes.json in the Drupal environment.
+  # Relative to the Drupal web root. Adjust for the installed module location.
   urls:
-    - /var/www/html/web/modules/meal-planner/recipes.json
-  item_selector: /
+    - modules/meal-planner/recipes.json
+  item_selector: 0
   fields:
     - name: Title
       label: Title

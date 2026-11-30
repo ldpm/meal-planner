@@ -8,5 +8,6 @@
 
     ],
     "require": {
+        "drupal/migrate_plus": "^6.0"
     }
 }
