@@ -23,7 +23,6 @@ dependencies:
     - field.field.node.recipe.field_recipe_public_url
     - field.field.node.recipe.field_recipe_photo_url
     - field.field.node.recipe.field_recipe_private
-    - field.field.node.recipe.field_recipe_cost
     - field.field.node.recipe.field_recipe_created_at
     - field.field.node.recipe.field_recipe_updated_at
   module: [datetime, link]
@@ -51,7 +50,6 @@ content:
   field_recipe_rating: {type: string, label: above, weight: 16, region: content, settings: {link_to_entity: false}, third_party_settings: {}}
   field_recipe_public_url: {type: link, label: above, weight: 17, region: content, settings: {trim_length: 80, url_only: false, url_plain: false, rel: '', target: ''}, third_party_settings: {}}
   field_recipe_photo_url: {type: link, label: above, weight: 18, region: content, settings: {trim_length: 80, url_only: false, url_plain: false, rel: '', target: ''}, third_party_settings: {}}
-  field_recipe_cost: {type: string, label: above, weight: 30, region: content, settings: {link_to_entity: false}, third_party_settings: {}}
   field_recipe_created_at: {type: datetime_default, label: above, weight: 31, region: content, settings: {format_type: medium, timezone_override: ''}, third_party_settings: {}}
   field_recipe_updated_at: {type: datetime_default, label: above, weight: 32, region: content, settings: {format_type: medium, timezone_override: ''}, third_party_settings: {}}
 hidden:

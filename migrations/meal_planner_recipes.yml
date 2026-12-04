@@ -1,0 +1,148 @@
+id: meal_planner_recipes
+label: 'Import Plan to Eat recipes'
+migration_tags:
+  - meal_planner
+source:
+  plugin: url
+  data_fetcher_plugin: file
+  data_parser_plugin: json
+  # Relative to the Drupal web root. Adjust for the installed module location.
+  urls:
+    - modules/meal-planner/recipes.json
+  item_selector: 0
+  fields:
+    - name: Title
+      label: Title
+      selector: Title
+    - name: Course
+      label: Course
+      selector: Course
+    - name: Cuisine
+      label: Cuisine
+      selector: Cuisine
+    - name: Main Ingredient
+      label: Main Ingredient
+      selector: Main Ingredient
+    - name: Description
+      label: Description
+      selector: Description
+    - name: Source
+      label: Source
+      selector: Source
+    - name: Url
+      label: URL
+      selector: Url
+    - name: Url Host
+      label: URL Host
+      selector: Url Host
+    - name: Prep Time
+      label: Prep Time
+      selector: Prep Time
+    - name: Cook Time
+      label: Cook Time
+      selector: Cook Time
+    - name: Total Time
+      label: Total Time
+      selector: Total Time
+    - name: Servings
+      label: Servings
+      selector: Servings
+    - name: Yield
+      label: Yield
+      selector: Yield
+    - name: Ingredients
+      label: Ingredients
+      selector: Ingredients
+    - name: Directions
+      label: Directions
+      selector: Directions
+    - name: Tags
+      label: Tags
+      selector: Tags
+    - name: Rating
+      label: Rating
+      selector: Rating
+    - name: Public Url
+      label: Public URL
+      selector: Public Url
+    - name: Photo Url
+      label: Photo URL
+      selector: Photo Url
+    - name: Private
+      label: Private
+      selector: Private
+    - name: Created At
+      label: Created At
+      selector: Created At
+    - name: Updated At
+      label: Updated At
+      selector: Updated At
+  ids:
+    Title:
+      type: string
+    Created At:
+      type: string
+process:
+  type:
+    plugin: default_value
+    default_value: recipe
+  title: Title
+  status:
+    plugin: default_value
+    default_value: 1
+  field_recipe_course:
+    plugin: meal_planner_term_references
+    source: Course
+    vocabulary: recipe_course
+  field_recipe_cuisine:
+    plugin: meal_planner_term_references
+    source: Cuisine
+    vocabulary: recipe_cuisine
+  field_recipe_main_ingredient:
+    plugin: meal_planner_term_references
+    source: Main Ingredient
+    vocabulary: recipe_ingredient
+  field_recipe_description: Description
+  field_recipe_source: Source
+  field_recipe_url:
+    plugin: meal_planner_link_value
+    source: Url
+  field_recipe_url_host: Url Host
+  field_recipe_prep_time: Prep Time
+  field_recipe_cook_time: Cook Time
+  field_recipe_total_time: Total Time
+  field_recipe_servings: Servings
+  field_recipe_yield: Yield
+  field_recipe_ingredients:
+    plugin: meal_planner_ingredient_text
+    source: Ingredients
+  field_recipe_components:
+    - plugin: meal_planner_ingredient_components
+      source: Ingredients
+  field_recipe_directions: Directions
+  field_recipe_tags:
+    plugin: meal_planner_term_references
+    source: Tags
+    vocabulary: recipe_tag
+    multiple: true
+  field_recipe_rating: Rating
+  field_recipe_public_url:
+    plugin: meal_planner_link_value
+    source: Public Url
+  field_recipe_photo_url:
+    plugin: meal_planner_link_value
+    source: Photo Url
+  field_recipe_private:
+    plugin: meal_planner_boolean_value
+    source: Private
+  field_recipe_created_at:
+    plugin: meal_planner_source_date
+    source: Created At
+    source_timezone: UTC
+  field_recipe_updated_at:
+    plugin: meal_planner_source_date
+    source: Updated At
+    source_timezone: UTC
+destination:
+  plugin: 'entity:node'
+  default_bundle: recipe

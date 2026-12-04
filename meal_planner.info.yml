@@ -10,3 +10,4 @@ dependencies:
   - drupal:migrate
   - drupal:node
   - drupal:taxonomy
+  - migrate_plus:migrate_plus

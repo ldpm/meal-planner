@@ -11,10 +11,11 @@ use Drupal\migrate\Row;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
- * Creates recipe ingredient nodes from a multiline ingredients value.
+ * Creates recipe ingredient nodes from structured ingredient values.
  *
  * @MigrateProcessPlugin(
- *   id = "meal_planner_ingredient_components"
+ *   id = "meal_planner_ingredient_components",
+ *   handle_multiples = TRUE
  * )
  */
 class IngredientComponents extends ProcessPluginBase implements ContainerFactoryPluginInterface {
@@ -96,6 +97,19 @@ class IngredientComponents extends ProcessPluginBase implements ContainerFactory
   }
 
   /**
+   * Normalizes a source unit using the configured aliases.
+   */
+  protected function normalizeUnit(string $unit): string {
+    foreach (self::UNITS as $canonical => $aliases) {
+      if (in_array(mb_strtolower(trim($unit)), $aliases, TRUE)) {
+        return $canonical;
+      }
+    }
+
+    return mb_strtolower(trim($unit));
+  }
+
+  /**
    * {@inheritdoc}
    */
   public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
@@ -111,8 +125,8 @@ class IngredientComponents extends ProcessPluginBase implements ContainerFactory
    * {@inheritdoc}
    */
   public function transform($value, MigrateExecutableInterface $migrate_executable, Row $row, $destination_property) {
-    if (!is_string($value)) {
-      throw new MigrateException('The ingredient source value must be a string.');
+    if (!is_array($value)) {
+      throw new MigrateException('The ingredient source value must be an array.');
     }
 
     $source_ids = $row->getSourceIdValues();
@@ -122,33 +136,50 @@ class IngredientComponents extends ProcessPluginBase implements ContainerFactory
 
     $references = [];
     $node_storage = $this->entityTypeManager->getStorage('node');
-    foreach (preg_split('/\R/u', $value) as $delta => $line) {
-      $line = trim($line);
-      if ($line === '' || preg_match('/^(?:ingredients(?:\s+for\b.*)?\s*:?|.+\bingredients\s*[-:]?)$/iu', $line)) {
-        continue;
+    foreach ($value as $delta => $ingredient) {
+      if (!is_array($ingredient) || !isset($ingredient['name'])) {
+        throw new MigrateException('Each ingredient source item must have a name.');
       }
 
-      $ingredient = $this->parseLine($line);
-      if ($ingredient['name'] === '') {
-        $ingredient['name'] = $line;
+      $name = trim((string) $ingredient['name']);
+      if ($name === '') {
+        continue;
       }
-      $ingredient_term = $this->findOrCreateTerm($ingredient['name'], 'meal_planner_ingredient');
+      $amount = trim((string) ($ingredient['amount'] ?? ''));
+      $unit = trim((string) ($ingredient['unit'] ?? ''));
+      $description = trim((string) ($ingredient['description'] ?? ''));
+      $quantity = $this->parseQuantity($amount);
+      $note = $description;
+      if ($amount !== '' && $quantity === NULL) {
+        $note = trim('Amount: ' . $amount . ($note === '' ? '' : '; ' . $note));
+      }
+
+      $ingredient_term = $this->findOrCreateTerm($name, 'meal_planner_ingredient');
+      $title = trim(implode(' ', array_filter(
+        [$amount, $unit, $name],
+        static function ($part) {
+          return $part !== '';
+        }
+      )));
+      if ($description !== '') {
+        $title .= ', ' . $description;
+      }
       $fields = [
         'type' => 'recipe_ingredient',
         'uuid' => $this->componentUuid($source_ids, $delta),
-        'title' => mb_substr($line, 0, 255),
+        'title' => mb_substr($title, 0, 255),
         'status' => 1,
         'field_component_ingredient' => ['target_id' => $ingredient_term->id()],
-        'field_component_quantity' => $ingredient['quantity'] ?? [],
+        'field_component_quantity' => $quantity ?? [],
         'field_component_unit' => [],
         'field_component_note' => [],
       ];
-      if ($ingredient['unit'] !== NULL) {
-        $unit_term = $this->findOrCreateTerm($ingredient['unit'], 'meal_planner_unit');
+      if ($unit !== '') {
+        $unit_term = $this->findOrCreateTerm($this->normalizeUnit($unit), 'meal_planner_unit');
         $fields['field_component_unit'] = ['target_id' => $unit_term->id()];
       }
-      if ($ingredient['note'] !== '') {
-        $fields['field_component_note'] = mb_substr($ingredient['note'], 0, 255);
+      if ($note !== '') {
+        $fields['field_component_note'] = mb_substr($note, 0, 255);
       }
 
       $existing = $node_storage->loadByProperties(['uuid' => $fields['uuid']]);
@@ -163,73 +194,6 @@ class IngredientComponents extends ProcessPluginBase implements ContainerFactory
     }
 
     return $references;
-  }
-
-  /**
-   * Parses a single source line without guessing unknown units or amounts.
-   *
-   * @return array
-   *   Parsed ingredient name, quantity, unit, and note.
-   */
-  protected function parseLine(string $line): array {
-    $quantity = NULL;
-    $unit = NULL;
-    $name = $line;
-    $note = '';
-    $has_quantity = FALSE;
-
-    if (preg_match('/^((?:\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?[¼½¾⅓⅔⅛⅜⅝⅞]?|[¼½¾⅓⅔⅛⅜⅝⅞]))\s+(.+)$/u', $line, $matches)) {
-      $parsed_quantity = $this->parseQuantity($matches[1]);
-      if ($parsed_quantity !== NULL) {
-        $quantity = $parsed_quantity;
-        $name = $matches[2];
-        $has_quantity = TRUE;
-      }
-    }
-
-    if ($has_quantity && preg_match('/^(rounded|heaping|level|scant)\s+(.+)$/iu', $name, $matches)) {
-      $note = strtolower($matches[1]);
-      $name = $matches[2];
-    }
-    if ($has_quantity && preg_match('/^\(([^)]+)\)\s+(.+)$/u', $name, $matches)) {
-      $note = trim($note . '; ' . $matches[1], '; ');
-      $name = $matches[2];
-    }
-
-    $aliases = [];
-    if ($has_quantity) {
-      foreach (self::UNITS as $canonical => $unit_aliases) {
-        foreach ($unit_aliases as $alias) {
-          $aliases[$alias] = $canonical;
-        }
-      }
-    }
-    uksort($aliases, static function ($a, $b) {
-      return strlen($b) <=> strlen($a);
-    });
-    foreach ($aliases as $alias => $canonical) {
-      if (preg_match('/^' . preg_quote($alias, '/') . '\b\.?\s+(.+)$/iu', $name, $matches)) {
-        $unit = $canonical;
-        $name = $matches[1];
-        break;
-      }
-    }
-
-    if (preg_match('/^(.+?),\s*(.+)$/u', $name, $matches)) {
-      $name = $matches[1];
-      $note = trim($note . '; ' . $matches[2], '; ');
-    }
-    elseif (preg_match('/^(.+?)\s+(to taste|as needed|for garnish)$/iu', $name, $matches)) {
-      $name = $matches[1];
-      $note = trim($note . '; ' . $matches[2], '; ');
-    }
-
-    return [
-      'name' => trim($name),
-      'quantity' => $quantity,
-      'unit' => $unit,
-      'note' => trim($note),
-    ];
   }
 
   /**

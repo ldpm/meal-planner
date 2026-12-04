@@ -8,7 +8,7 @@ use Drupal\migrate\ProcessPluginBase;
 use Drupal\migrate\Row;
 
 /**
- * Converts common CSV boolean values to Drupal boolean field values.
+ * Converts common source boolean values to Drupal boolean field values.
  *
  * @MigrateProcessPlugin(
  *   id = "meal_planner_boolean_value"
